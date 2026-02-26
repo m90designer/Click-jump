@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Jump Game - PlayFun</title>
+<style>
+body {
+    margin:0;
+    overflow:hidden;
+    background:#87CEEB;
+    text-align:center;
+}
+canvas {
+    background:#87CEEB;
+    display:block;
+    margin:auto;
+}
+#jumpBtn {
+    position:absolute;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:15px 40px;
+    font-size:20px;
+    background:#ffcc00;
+    border:none;
+    border-radius:10px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="500" height="300"></canvas>
+<button id="jumpBtn">JUMP</button>
+
+<!-- PLAY.FUN SDK -->
+<script src="https://cdn.play.fun/sdk.js"></script>
+
+<script>
+/* ================= SAFE SDK INIT ================= */
+let playfun = null;
+if (typeof PlayFunSDK !== "undefined") {
+    playfun = new PlayFunSDK({
+        gameId: "YOUR_GAME_ID_HERE"
+    });
+}
+
+/* ================= SETUP ================= */
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const jumpBtn = document.getElementById("jumpBtn");
+
+let score = 0;
+let gameOver = false;
+
+/* ================= SOUNDS ================= */
+const jumpSound = new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
+const hitSound = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+
+/* ================= IMAGES ================= */
+const bgImg = new Image();
+bgImg.src = "https://i.imgur.com/r9U5R9E.png";
+
+const playerImg = new Image();
+playerImg.src = "https://i.imgur.com/QZ6XKQp.png";
+
+const obstacleImg = new Image();
+obstacleImg.src = "https://i.imgur.com/8Qf4QvP.png";
+
+/* ================= PLAYER ================= */
+let player = {
+    x: 80,
+    y: 220,
+    width: 40,
+    height: 40,
+    velocity: 0,
+    gravity: 1,
+    jumpPower: -15
+};
+
+/* ================= OBSTACLE ================= */
+let obstacle = {
+    x: 500,
+    y: 230,
+    width: 40,
+    height: 40,
+    speed: 5
+};
+
+/* ================= UPDATE ================= */
+function update() {
+    if (gameOver) return;
+
+    player.velocity += player.gravity;
+    player.y += player.velocity;
+
+    if (player.y > 220) {
+        player.y = 220;
+        player.velocity = 0;
+    }
+
+    obstacle.x -= obstacle.speed;
+
+    if (obstacle.x < -40) {
+        obstacle.x = 500;
+        score++;
+        if (playfun) playfun.addPoints(1);
+    }
+
+    // Collision
+    if (
+        player.x < obstacle.x + obstacle.width &&
+        player.x + player.width > obstacle.x &&
+        player.y < obstacle.y + obstacle.height &&
+        player.y + player.height > obstacle.y
+    ) {
+        endGame();
+    }
+}
+
+/* ================= DRAW ================= */
+function draw() {
+    ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(playerImg, player.x, player.y, player.width, player.height);
+    ctx.drawImage(obstacleImg, obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.fillText("Score: " + score, 20, 30);
+
+    if (gameOver) {
+        ctx.font = "30px Arial";
+        ctx.fillText("GAME OVER", 170, 150);
+    }
+}
+
+/* ================= LOOP ================= */
+function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+loop();
+
+/* ================= CONTROLS ================= */
+function jump() {
+    if (gameOver) return;
+    if (player.y >= 220) {
+        player.velocity = player.jumpPower;
+        jumpSound.play();
+    }
+}
+
+function endGame() {
+    gameOver = true;
+    hitSound.play();
+    if (playfun) playfun.endGame();
+}
+
+jumpBtn.addEventListener("click", jump);
+</script>
+
+</body>
+</html>
