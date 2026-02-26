@@ -2,19 +2,10 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Jump Game - PlayFun</title>
+<title>Jump Game PlayFun</title>
 <style>
-body {
-    margin:0;
-    overflow:hidden;
-    background:#87CEEB;
-    text-align:center;
-}
-canvas {
-    background:#87CEEB;
-    display:block;
-    margin:auto;
-}
+body { margin:0; overflow:hidden; background:#87CEEB; text-align:center; }
+canvas { display:block; margin:auto; background:#87CEEB; }
 #jumpBtn {
     position:absolute;
     bottom:30px;
@@ -37,7 +28,7 @@ canvas {
 <script src="https://cdn.play.fun/sdk.js"></script>
 
 <script>
-/* ================= SAFE SDK INIT ================= */
+/* ===== SAFE SDK INIT ===== */
 let playfun = null;
 if (typeof PlayFunSDK !== "undefined") {
     playfun = new PlayFunSDK({
@@ -45,7 +36,7 @@ if (typeof PlayFunSDK !== "undefined") {
     });
 }
 
-/* ================= SETUP ================= */
+/* ===== SETUP ===== */
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const jumpBtn = document.getElementById("jumpBtn");
@@ -53,21 +44,16 @@ const jumpBtn = document.getElementById("jumpBtn");
 let score = 0;
 let gameOver = false;
 
-/* ================= SOUNDS ================= */
-const jumpSound = new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
-const hitSound = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+/* ===== SIMPLE IMAGE CREATION (NO EXTERNAL URL) ===== */
+function drawBackground() {
+    ctx.fillStyle = "#87CEEB";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
 
-/* ================= IMAGES ================= */
-const bgImg = new Image();
-bgImg.src = "https://i.imgur.com/r9U5R9E.png";
+    ctx.fillStyle = "#228B22";
+    ctx.fillRect(0,260,canvas.width,40);
+}
 
-const playerImg = new Image();
-playerImg.src = "https://i.imgur.com/QZ6XKQp.png";
-
-const obstacleImg = new Image();
-obstacleImg.src = "https://i.imgur.com/8Qf4QvP.png";
-
-/* ================= PLAYER ================= */
+/* ===== PLAYER ===== */
 let player = {
     x: 80,
     y: 220,
@@ -78,16 +64,16 @@ let player = {
     jumpPower: -15
 };
 
-/* ================= OBSTACLE ================= */
+/* ===== OBSTACLE ===== */
 let obstacle = {
     x: 500,
-    y: 230,
+    y: 220,
     width: 40,
     height: 40,
     speed: 5
 };
 
-/* ================= UPDATE ================= */
+/* ===== UPDATE ===== */
 function update() {
     if (gameOver) return;
 
@@ -107,7 +93,6 @@ function update() {
         if (playfun) playfun.addPoints(1);
     }
 
-    // Collision
     if (
         player.x < obstacle.x + obstacle.width &&
         player.x + player.width > obstacle.x &&
@@ -118,11 +103,19 @@ function update() {
     }
 }
 
-/* ================= DRAW ================= */
+/* ===== DRAW ===== */
 function draw() {
-    ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
-    ctx.drawImage(playerImg, player.x, player.y, player.width, player.height);
-    ctx.drawImage(obstacleImg, obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    drawBackground();
+
+    // Player (vẽ nhân vật dạng hình tròn)
+    ctx.fillStyle = "yellow";
+    ctx.beginPath();
+    ctx.arc(player.x + 20, player.y + 20, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Obstacle
+    ctx.fillStyle = "red";
+    ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
 
     ctx.fillStyle = "white";
     ctx.font = "20px Arial";
@@ -134,7 +127,7 @@ function draw() {
     }
 }
 
-/* ================= LOOP ================= */
+/* ===== LOOP ===== */
 function loop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     update();
@@ -143,18 +136,16 @@ function loop() {
 }
 loop();
 
-/* ================= CONTROLS ================= */
+/* ===== CONTROL ===== */
 function jump() {
     if (gameOver) return;
     if (player.y >= 220) {
         player.velocity = player.jumpPower;
-        jumpSound.play();
     }
 }
 
 function endGame() {
     gameOver = true;
-    hitSound.play();
     if (playfun) playfun.endGame();
 }
 
